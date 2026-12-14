@@ -63,8 +63,10 @@ export function renderChrome(c, home) {
       <div><a class="logo" href="${at}#top">${logo(s.brand)}</a><p>${esc(s.brand.tagline)}</p></div>
       <nav aria-label="Footer">${anchors(s).map(([id, t]) => `<a href="${at}#${id}">${t}</a>`).join('')}${pageLinks(c)}</nav>
       <div class="foot__social">${socials(s.contact)}</div></div>
-    <div class="foot__base"><span>© ${new Date().getFullYear()} Prasanna AI Creations</span><a href="admin/" rel="nofollow">Admin login</a></div></div>`;
+    <div class="foot__base"><span>© ${new Date().getFullYear()} Prasanna AI Creations</span>${isAdminDevice() ? '<a href="admin/" rel="nofollow">Admin login</a>' : ''}</div></div>`;
 }
+/* The admin link shows only in a browser where the admin has logged in before. The password protects the panel, not this. */
+const isAdminDevice = () => { try { return localStorage.getItem('pai-admin-device') === '1'; } catch { return false; } };
 const socials = k => [[waLink(k.phone), UI.wa, 'WhatsApp'], [safeUrl(k.instagram), UI.ig, 'Instagram'], [safeUrl(k.youtube), UI.yt, 'YouTube']]
   .filter(x => x[0]).map(([u, i, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${t}">${i}</a>`).join('');
 

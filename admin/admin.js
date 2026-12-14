@@ -224,6 +224,7 @@ const TABS = { enquiries: ['Leads', 'mail'], works: ['Works', 'video'], services
 async function start() {
   const who = await store.session();
   if (!who) return loginView();
+  try { localStorage.setItem('pai-admin-device', '1'); } catch {} // the website footer shows the admin link in this browser only
   app.innerHTML = '<p class="loading">Loading your website…</p>';
   try { if (!await store.ready()) await store.seed(); await loadAll(); }
   catch (e) { app.innerHTML = `<main class="login"><h1>The content did not load</h1><p>${esc(e.message)}</p><button class="btn btn--gold">Try again</button></main>`; $('button').onclick = start; return; }
