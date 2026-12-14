@@ -85,7 +85,14 @@ async function liveStore() {
     async setPassword(password) { const { error } = await db.auth.updateUser({ password }); if (error) throw new Error(error.message); recovering = false; },
     async ready() { return (await run(db.from('settings').select('id'))).length > 0; },
     async seed() { const d = seedRows(); for (const t of TABLES) if (d[t].length) await run(db.from(t).upsert(d[t])); await run(db.from('settings').upsert(d.settings)); },
-    async list(t) { return run(t === 'enquiries' ? db.from(t).select('*').order('created_at', { ascending: false }).limit(1000) : t === 'settings' ? db.from(t).select('*') : db.from(t).select('*').order('sort')); },
+    async list(t) {
+      if (t === 'enquiries') { // the database hands out 1000 rows at a time
+        const out = [];
+        for (let part, at = 0; !part || part.length === 1000; at += 1000) out.push(...part = await run(db.from(t).select('*').order('created_at', { ascending: false }).order('id').range(at, at + 999)));
+        return out;
+      }
+      return run(t === 'settings' ? db.from(t).select('*') : db.from(t).select('*').order('sort'));
+    },
     async save(t, rows) {
       if (t === 'enquiries') { for (const r of [rows].flat()) await run(db.from(t).update({ status: r.status, deleted_at: r.deleted_at }).eq('id', r.id)); return; }
       await run(db.from(t).upsert([rows].flat()));

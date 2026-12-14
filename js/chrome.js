@@ -1,7 +1,7 @@
 // Shared parts of every page: theme colour, navigation, footer, enquiry form.
 import { $, $$, esc, safeUrl, waLink, icon, UI } from './util.js';
 import { groups } from '../content/default.js';
-import { connected, saveEnquiry } from './data.js';
+import { saveEnquiry } from './data.js';
 
 /* ---------- accent colour chosen in the admin ---------- */
 const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : [212, 160, 23];
@@ -78,25 +78,27 @@ export function formHTML(c, title = 'Send a project enquiry') {
   }).join('');
   return `<form class="form" data-enquiry novalidate>
     <h3>${esc(title)}</h3>
-    <p>${connected ? 'We save your enquiry so we can reply, and WhatsApp or your email app opens with it filled in.' : 'WhatsApp or your email app opens with your enquiry filled in, ready to send.'}</p>
+    <p>We use your details only to reply to you.</p>
     <div class="row2">
       <div class="field"><label for="${u}n">Your name</label><input id="${u}n" name="name" autocomplete="name" maxlength="100" required aria-describedby="${u}ne"><span class="err" id="${u}ne"></span></div>
-      <div class="field"><label for="${u}p">Phone or WhatsApp <small>(optional)</small></label><input id="${u}p" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
+      <div class="field"><label for="${u}p">WhatsApp number</label><input id="${u}p" name="phone" type="tel" autocomplete="tel" maxlength="30" required aria-describedby="${u}pe"><span class="err" id="${u}pe"></span></div>
     </div>
     <div class="field"><label for="${u}s">Service</label><select id="${u}s" name="service">${opts}<option>Something else</option></select></div>
     <div class="field"><label for="${u}m">Your idea</label><textarea id="${u}m" name="message" rows="4" maxlength="2000" required aria-describedby="${u}me" placeholder="Your business or occasion, and the date you need it by"></textarea><span class="err" id="${u}me"></span></div>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <div class="form__actions"><button class="btn btn--gold" data-via="wa">${UI.wa}Send on WhatsApp</button><button class="btn btn--line" data-via="mail">Send by email</button></div>
-    <p class="form__status" role="status"></p></form>`;
+    <div class="form__actions"><button class="btn btn--gold">Send enquiry</button></div>
+    <div class="form__status" role="alert"></div></form>`;
 }
 export function bindForms(c) {
   $$('[data-enquiry]').forEach(form => {
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const v = k => form.elements[k].value.trim(), via = e.submitter?.dataset.via || 'wa';
+      const v = k => form.elements[k].value.trim(), btn = $('.form__actions .btn', form), status = $('.form__status', form);
+      if (btn.dataset.busy) return;
       let bad = null;
-      [['name', 'Please add your name.'], ['message', 'Please tell us a little about your idea.']].forEach(([k, msg]) => {
-        const el = form.elements[k], ok = Boolean(v(k));
+      const tel = v('phone').replace(/\D/g, '').length;
+      [['name', 'Please add your name.', v('name')], ['phone', v('phone') ? 'Please check the number. It needs at least 10 digits.' : 'Please add your WhatsApp number so we can reply.', tel >= 10 && tel <= 15], ['message', 'Please tell us a little about your idea.', v('message')]].forEach(([k, msg, good]) => {
+        const el = form.elements[k], ok = Boolean(good);
         el.setAttribute('aria-invalid', !ok); el.parentElement.querySelector('.err').textContent = ok ? '' : msg;
         if (!ok) bad ||= el;
       });
@@ -104,11 +106,19 @@ export function bindForms(c) {
       if (v('website')) return; // filled only by spam robots
       const row = { name: v('name'), phone: v('phone'), service: v('service'), message: v('message') };
       const text = `Hi Prasanna AI Creations,\n\nName: ${row.name}\nPhone: ${row.phone || '-'}\nService: ${row.service}\n\n${row.message}`;
-      const saving = saveEnquiry(row), k = c.settings.contact;
-      if (via === 'wa') window.open(waLink(k.phone, text), '_blank', 'noopener');
-      else location.href = `mailto:${k.email}?subject=${encodeURIComponent('Project enquiry: ' + row.service)}&body=${encodeURIComponent(text)}`;
-      const saved = await saving, app = via === 'wa' ? 'WhatsApp' : 'your email app';
-      $('.form__status', form).textContent = saved ? `We have your enquiry. You can also press send in ${app}.` : `Please press send in ${app} so your enquiry reaches us.`;
+      const wa = `<a class="btn btn--line" href="${esc(waLink(c.settings.contact.phone, text))}" target="_blank" rel="noopener">${UI.wa}`;
+      btn.dataset.busy = 1; btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Sending…'; status.innerHTML = '';
+      const saved = await saveEnquiry(row);
+      delete btn.dataset.busy; btn.removeAttribute('aria-disabled'); btn.textContent = 'Send enquiry';
+      if (!saved) { status.innerHTML = `<p class="err">Your enquiry was not sent. Please try again, or send it on WhatsApp. What you typed is still here.</p>${wa}Send on WhatsApp</a>`; return; }
+      const done = document.createElement('div');
+      done.className = 'form sent'; done.tabIndex = -1; done.setAttribute('role', 'status');
+      done.innerHTML = `<span class="sent__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+        <h3>Your enquiry was sent successfully</h3><p>Thank you, ${esc(row.name)}. We have your enquiry${row.service === 'Something else' ? '' : ' about ' + esc(row.service)} and will reply to ${esc(row.phone)}.</p>
+        <p class="te" lang="te">మీ వివరాలు మాకు అందాయి. మేము మీకు రిప్లై ఇస్తాము.</p>
+        <div class="form__actions">${wa}Also send on WhatsApp</a><button class="btn btn--text" type="button">Send another enquiry</button></div>`;
+      form.reset(); form.replaceWith(done); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+      $('button', done).onclick = () => { done.replaceWith(form); form.elements.name.focus(); };
     });
   });
 }

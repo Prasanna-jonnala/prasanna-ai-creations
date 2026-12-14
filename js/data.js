@@ -46,7 +46,7 @@ export async function loadContent(render) {
 /** Saves an enquiry. Returns false when it could not be saved. */
 export async function saveEnquiry(e) {
   if (connected) {
-    try { return (await fetch(api('enquiries'), { method: 'POST', keepalive: true, headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(e) })).ok; }
+    try { return (await fetch(api('enquiries'), { method: 'POST', keepalive: true, signal: AbortSignal.timeout(20000), headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(e) })).ok; }
     catch { return false; }
   }
   if (isLocal) {

@@ -4,7 +4,7 @@ import { withDefaults } from '../js/data.js';
 import { openStore, TABLES } from '../js/store.js';
 
 const app = $('#app');
-let store, tab = 'works', rows = {}, settings, showTrash = false, dirty = false;
+let store, tab = 'enquiries', rows = {}, settings, showTrash = false, dirty = false;
 
 /* ---------- small helpers ---------- */
 const te = t => `<span class="te" lang="te">${t}</span>`;
@@ -221,7 +221,7 @@ async function loadAll() {
   for (const t of [...TABLES, 'enquiries']) rows[t] = await store.list(t);
   settings = withDefaults((await store.list('settings'))[0]?.data);
 }
-const TABS = { works: ['Works', 'video'], services: ['Services', 'star'], pages: ['Pages', 'book'], enquiries: ['Enquiries', 'mail'], settings: ['Settings', 'gear'] };
+const TABS = { enquiries: ['Leads', 'mail'], works: ['Works', 'video'], services: ['Services', 'star'], pages: ['Pages', 'book'], settings: ['Settings', 'gear'] };
 async function start() {
   const who = await store.session();
   if (!who) return loginView();
@@ -244,7 +244,7 @@ async function start() {
   draw();
 }
 const leave = async () => !dirty || (await ask('Leave without saving?', 'Your changes on this screen have not been saved.', 'Discard changes', 'Keep editing') && !(dirty = false));
-async function go(t) { if (!await leave()) return; tab = t; showTrash = false; draw(); $('#view').focus({ preventScroll: true }); scrollTo(0, 0); }
+async function go(t) { if (!await leave()) return; tab = t; showTrash = false; draw(); $('#view').focus({ preventScroll: true }); scrollTo(0, 0); if (t === 'enquiries') refreshLeads(); }
 function counts() { const n = rows.enquiries.filter(r => !r.deleted_at && r.status === 'New').length; $('[data-tab=enquiries] em').textContent = n || ''; }
 function draw() {
   $$('[data-tab]').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab)); counts();
@@ -327,19 +327,37 @@ function settingsView() {
   };
 }
 
-function enquiriesView() {
-  const all = rows.enquiries, live = all.filter(r => !r.deleted_at), bin = all.filter(r => r.deleted_at), list = showTrash ? bin : live;
-  const when = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const phone = p => { const n = digits(p); return n.length === 10 ? '91' + n : n; };
-  $('#view').innerHTML = `<div class="vh"><div><h1>${showTrash ? 'Enquiries in the trash' : 'Enquiries'}</h1><p>${te('వెబ్‌సైట్ ఫారం నింపినవారి వివరాలు ఇక్కడికి వస్తాయి.')}</p></div><div class="vh__r">${trashBtn(bin.length)}</div></div>
-    ${list.length ? `<ul class="list list--enq">${list.map(r => `<li><div class="li__t"><b>${esc(r.name)}</b><small>${esc(when(r.created_at))} · ${esc(r.service)}${r.phone ? ' · ' + esc(r.phone) : ''}</small><p>${esc(r.message)}</p></div><div class="li__a">${showTrash
-      ? `<button type="button" class="btn btn--sm" data-restore="${esc(r.id)}">Restore</button><button type="button" class="btn btn--sm btn--danger" data-forever="${esc(r.id)}">Delete forever</button>`
-      : `<button type="button" class="btn btn--sm pill pill--${r.status}" data-st="${esc(r.id)}" aria-label="${r.status}. Mark as ${r.status === 'New' ? 'replied' : 'new'}">${r.status === 'New' ? 'New, mark as replied' : 'Replied'}</button>${phone(r.phone).length > 10 ? `<a class="btn btn--sm" target="_blank" rel="noopener" href="${waLink(phone(r.phone), `Hi ${r.name}, this is Prasanna AI Creations. Thank you for your enquiry about ${r.service}.`)}">Reply on WhatsApp</a>` : ''}<button type="button" class="btn btn--sm btn--text" data-del="${esc(r.id)}">Delete</button>`}</div></li>`).join('')}</ul>`
-    : `<div class="empty"><p>${showTrash ? 'The trash is empty.' : 'No enquiries yet. When someone fills in the form on your website, it shows here.'}</p></div>`}`;
-  bindTrash('enquiries', r => 'the enquiry from ' + r.name);
-  $$('[data-del]').forEach(b => b.onclick = () => { const r = all.find(x => x.id === b.dataset.del); toTrash('enquiries', r, 'The enquiry from ' + r.name); });
-  $$('[data-st]').forEach(b => b.onclick = async () => { const r = all.find(x => x.id === b.dataset.st), s = r.status === 'New' ? 'Replied' : 'New'; if (await busy(b, 'Saving…', () => store.save('enquiries', { ...r, status: s }))) { r.status = s; draw(); } });
+/* Leads: every enquiry from the website form. New and Replied are open; Closed is finished. */
+const STATUS = { New: 'New', Replied: 'Replied', Closed: 'Closed' };
+const FILTERS = { all: ['All leads', () => true], open: ['Open', r => r.status !== 'Closed'], closed: ['Closed', r => r.status === 'Closed'] };
+let filter = 'all';
+async function refreshLeads(btn) {
+  return busy(btn, 'Checking…', async () => { const fresh = await store.list('enquiries'), changed = JSON.stringify(fresh) !== JSON.stringify(rows.enquiries); rows.enquiries = fresh; if (changed) tab === 'enquiries' ? draw() : counts(); });
 }
+function enquiriesView() {
+  const all = rows.enquiries, live = all.filter(r => !r.deleted_at), bin = all.filter(r => r.deleted_at), list = showTrash ? bin : live.filter(FILTERS[filter][1]);
+  const fresh = live.filter(r => r.status === 'New').length;
+  const when = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const phone = p => { const n = digits(p).replace(/^0+/, ''); return n.length === 10 ? '91' + n : n; };
+  const note = { all: 'received so far', open: fresh ? `${fresh} new, waiting for your reply` : 'no new ones waiting', closed: 'finished' };
+  const none = { all: 'No leads yet. When someone fills in the form on your website, it shows here.', open: 'No open leads. Everything is closed.', closed: 'No closed leads yet. Change a lead to Closed when the work is agreed or finished.' };
+  $('#view').innerHTML = `<div class="vh"><div><h1>${showTrash ? 'Leads in the trash' : 'Leads'}</h1><p>${te('వెబ్‌సైట్ ఫారం నింపినవారి వివరాలు ఇక్కడికి వస్తాయి.')}</p></div><div class="vh__r">${trashBtn(bin.length)}${showTrash ? '' : '<button type="button" class="btn btn--sm" id="refresh">Check for new leads</button>'}</div></div>
+    ${showTrash ? '' : `<div class="stats" role="group" aria-label="Show leads">${Object.entries(FILTERS).map(([k, [label, f]]) => `<button type="button" class="stat" data-f="${k}" aria-pressed="${k === filter}"><span>${label}</span><b>${live.filter(f).length}</b><small>${note[k]}</small></button>`).join('')}</div>`}
+    ${list.length ? `<ul class="list list--enq">${list.map(r => `<li class="lead--${esc(r.status)}"><div class="li__t"><b>${esc(r.name)}</b><small>${esc(when(r.created_at))} · ${esc(r.service)}${r.phone ? ` · <a href="tel:${phone(r.phone).length > 10 ? '+' : ''}${phone(r.phone)}">${esc(r.phone)}</a>` : ''}</small><p>${esc(r.message)}</p></div><div class="li__a">${showTrash
+      ? `<button type="button" class="btn btn--sm" data-restore="${esc(r.id)}">Restore</button><button type="button" class="btn btn--sm btn--danger" data-forever="${esc(r.id)}">Delete forever</button>`
+      : `<select class="st st--${esc(r.status)}" data-st="${esc(r.id)}" aria-label="Status of the lead from ${esc(r.name)}">${Object.entries(STATUS).map(([v, t]) => `<option value="${v}"${v === r.status ? ' selected' : ''}>${t}</option>`).join('')}</select>${phone(r.phone).length > 10 ? `<a class="btn btn--sm" target="_blank" rel="noopener" href="${waLink(phone(r.phone), `Hi ${r.name}, this is Prasanna AI Creations. Thank you for your enquiry about ${r.service}.`)}">Reply on WhatsApp</a>` : ''}<button type="button" class="btn btn--sm btn--text" data-del="${esc(r.id)}">Delete</button>`}</div></li>`).join('')}</ul>`
+    : `<div class="empty"><p>${showTrash ? 'The trash is empty.' : live.length ? none[filter] : none.all}</p></div>`}`;
+  bindTrash('enquiries', r => 'the lead from ' + r.name);
+  const b = $('#refresh'); if (b) b.onclick = async () => { const n = rows.enquiries.length; if (await refreshLeads(b)) { const more = rows.enquiries.length - n; toast(more > 0 ? `${more} new ${more === 1 ? 'lead' : 'leads'}.` : 'No new leads.'); } };
+  $$('[data-f]').forEach(x => x.onclick = () => { filter = x.dataset.f; draw(); $(`[data-f=${filter}]`).focus(); });
+  $$('[data-del]').forEach(x => x.onclick = () => { const r = all.find(y => y.id === x.dataset.del); toTrash('enquiries', r, 'The lead from ' + r.name); });
+  const setStatus = async (r, s) => { if (!await busy(null, '', () => store.save('enquiries', { ...r, status: s }))) return false; r.status = s; draw(); ($(`[data-st="${CSS.escape(r.id)}"]`) || $(`[data-f=${filter}]`))?.focus(); return true; };
+  $$('[data-st]').forEach(x => x.onchange = async () => {
+    const r = all.find(y => y.id === x.dataset.st), old = r.status, s = x.value; x.disabled = true;
+    if (await setStatus(r, s)) toast(`${r.name} is now ${STATUS[s]}.`, () => setStatus(r, old)); else { x.value = old; x.disabled = false; }
+  });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#view') && !$('dialog[open]')) refreshLeads(); });
 
 /* ---------- open ---------- */
 try {

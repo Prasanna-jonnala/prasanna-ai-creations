@@ -238,7 +238,12 @@ figcaption{margin-top:8px;font-weight:500;font-size:15px}
 .err{color:#b3261e;font-size:14px}.err:empty,.form__status:empty{display:none}
 .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .form__actions{display:flex;flex-wrap:wrap;gap:12px}
-.form .form__status{color:var(--ink);font-weight:500}
+.form__status .err{margin-bottom:12px;font-size:15px;font-weight:500}
+.form .btn[aria-disabled=true]{opacity:.65;pointer-events:none}
+.sent{justify-items:start;align-content:center;min-height:360px}.sent:focus{outline:none}
+.sent__ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f3e6c0;color:var(--goldt)}.sent__ic svg{width:34px;height:34px}
+.sent>p{color:var(--ink);font-size:16px;overflow-wrap:anywhere}.sent .te{margin:0;padding:0;border:0;color:var(--goldt)}
+.btn--text{border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 
 /* ---------- footer ---------- */
 .foot{background:var(--black);color:var(--cream);padding:52px 0 24px;border-top:2px solid var(--gold)}
