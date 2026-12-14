@@ -114,7 +114,7 @@ export function bindForms(c) {
       const done = document.createElement('div');
       done.className = 'form sent'; done.tabIndex = -1; done.setAttribute('role', 'status');
       done.innerHTML = `<span class="sent__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-        <h3>Your enquiry was sent successfully</h3><p>Thank you for contacting Prasanna AI Creations, ${esc(row.name)}. We will get back to you shortly.</p>
+        <h3>Your enquiry was sent successfully</h3><p>Thank you, ${esc(row.name)}, for choosing Prasanna AI Creations. We have received your enquiry${row.service === 'Something else' ? '' : ' about ' + esc(row.service)}. We will go through your idea and message you on WhatsApp soon.</p>
         <div class="form__actions">${wa}Also send on WhatsApp</a><button class="btn btn--text" type="button">Send another enquiry</button></div>`;
       form.reset(); form.replaceWith(done); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       $('button', done).onclick = () => { done.replaceWith(form); form.elements.name.focus(); };
