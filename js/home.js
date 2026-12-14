@@ -93,7 +93,7 @@ const demoHTML = () => `<section class="sec" id="demo"><div class="wrap demo">
     <ol class="flow"><li>${icon('chat')}<div><h3>The customer asks</h3><p>On WhatsApp, your website or a call, in the language they type.</p></div></li>
       <li>${icon('calendar')}<div><h3>The agent answers and books</h3><p>The slot goes on your calendar, the lead into your sheet.</p></div></li>
       <li>${icon('phone')}<div><h3>Your staff step in when needed</h3><p>With the full chat attached.</p></div></li></ol>
-    <p class="te" lang="te">మీ staff పని తగ్గుతుంది, మీ customers కి reply మాత్రం 24/7 వస్తుంది.</p></div>
+    <p class="te">Less work for your staff, and your customers still get replies 24/7.</p></div>
   </div></section>`;
 
 const aboutHTML = s => `<section class="sec sec--alt" id="about"><div class="wrap about">
