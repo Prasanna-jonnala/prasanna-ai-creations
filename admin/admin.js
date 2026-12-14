@@ -7,7 +7,6 @@ const app = $('#app');
 let store, tab = 'enquiries', rows = {}, settings, showTrash = false, dirty = false;
 
 /* ---------- small helpers ---------- */
-const te = t => `<span class="te" lang="te">${t}</span>`;
 let toastTimer;
 function toast(msg, undo) {
   const t = $('#toast');
@@ -128,21 +127,21 @@ const BLOCKS = {
   faq: { label: 'Questions', fields: [{ k: 'items', label: 'Questions and answers', type: 'list', one: 'Question', add: 'Add a question', fields: [{ k: 'q', label: 'Question', req: true }, { k: 'a', label: 'Answer', type: 'textarea', rows: 3, req: true }] }] },
   button: { label: 'Button', fields: [{ k: 'label', label: 'Button text', req: true }, { k: 'url', label: 'Link', help: 'Leave empty to open your WhatsApp.', check: v => v && !safeUrl(v) ? 'This link cannot be used. Start it with https://' : '' }] },
   form: { label: 'Enquiry form', fields: [{ k: 'title', label: 'Form heading' }] },
-  embed: { label: 'Outside tool', fields: [{ k: 'title', label: 'Name of the tool', req: true, ph: 'Booking calendar' }, { k: 'code', label: 'Link or embed code', type: 'code', rows: 5, max: 20000, req: 'Paste the link or code the tool gave you.', help: `Booking calendar, map, chatbot, form. ${te('ఆ టూల్ ఇచ్చిన Embed code లేదా లింక్ ఇక్కడ పేస్ట్ చేయండి.')}` }, { k: 'height', label: 'Height in pixels', type: 'number', ph: '420' }] }
+  embed: { label: 'Outside tool', fields: [{ k: 'title', label: 'Name of the tool', req: true, ph: 'Booking calendar' }, { k: 'code', label: 'Link or embed code', type: 'code', rows: 5, max: 20000, req: 'Paste the link or code the tool gave you.', help: `Booking calendar, map, chatbot, form. Paste the link or embed code that the tool gives you.` }, { k: 'height', label: 'Height in pixels', type: 'number', ph: '420' }] }
 };
 const slugify = t => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const KINDS = {
   works: {
-    title: 'Works', one: 'work', hint: te('రీల్ లేదా YouTube లింక్ జోడిస్తే ఆర్బిట్‌లో కనిపిస్తుంది.'), blank: () => ({ title: '', url: '', cover: '' }),
+    title: 'Works', one: 'work', hint: 'Add a reel or YouTube link and it shows in the circle of work on the home page.', blank: () => ({ title: '', url: '', cover: '' }),
     fields: () => [
       { k: 'title', label: 'Title', req: true, ph: 'Birthday video for Krishna' },
-      { k: 'url', label: 'Reel or video link', type: 'url', req: 'Paste the link to the reel or video.', check: link, help: te('Instagram లేదా YouTube లో Share → Copy link, తర్వాత ఇక్కడ పేస్ట్ చేయండి.') },
-      { k: 'cover', label: 'Cover photo', type: 'image', max: 900, help: te('రీల్ స్క్రీన్‌షాట్ అప్‌లోడ్ చేయండి. YouTube కవర్ తానే వస్తుంది.') }],
+      { k: 'url', label: 'Reel or video link', type: 'url', req: 'Paste the link to the reel or video.', check: link, help: 'In Instagram or YouTube, press Share, then Copy link, and paste it here.' },
+      { k: 'cover', label: 'Cover photo', type: 'image', max: 900, help: 'Upload a screenshot of the reel. YouTube covers appear on their own.' }],
     thumb: d => { const c = workCover(d); return c ? `<img src="${esc(/^(https?:|data:)/.test(c) ? c : '../' + c)}" alt="">` : icon(workKind(d.url) === 'YouTube' ? 'video' : 'image'); },
     sub: d => workKind(d.url) + (safeUrl(d.cover) || youtubeId(d.url) ? '' : ' · no cover photo yet')
   },
   services: {
-    title: 'Services', one: 'service', hint: te('ఇక్కడి సర్వీసులే బ్యానర్‌లో, డ్రాప్‌డౌన్‌లలో కనిపిస్తాయి.'), blank: () => ({ title: '', short: '', group: 'ai', icon: 'star', summary: '', image: '', options: [], inBanner: true, featured: false }),
+    title: 'Services', one: 'service', hint: 'These services show in the banner and in the dropdowns.', blank: () => ({ title: '', short: '', group: 'ai', icon: 'star', summary: '', image: '', options: [], inBanner: true, featured: false }),
     fields: () => [
       { k: 'title', label: 'Service name', req: true }, { k: 'short', label: 'Short name for the banner', max: 24, help: 'Up to 24 letters. The full name is used if this is empty.' },
       { k: 'summary', label: 'One-line description', type: 'textarea', rows: 2, max: 240, req: 'Write one line about this service.' },
@@ -153,7 +152,7 @@ const KINDS = {
     thumb: d => icon(d.icon), sub: d => `${groups[d.group] || ''} · ${d.options?.length || 0} options`
   },
   pages: {
-    title: 'Pages', one: 'page', hint: te('కొత్త పేజీ చేసి, బ్లాక్స్ జోడించి, మెనూలో చూపించవచ్చు.'), blank: () => ({ title: '', slug: '', inMenu: true, blocks: [] }),
+    title: 'Pages', one: 'page', hint: 'Create a page, add blocks to it and show it in the menu.', blank: () => ({ title: '', slug: '', inMenu: true, blocks: [] }),
     fields: row => [
       { k: 'title', label: 'Page title', req: true, ph: 'Birthday packages' },
       { k: 'slug', label: 'Page address', ph: 'birthday-packages', help: 'Small English letters, numbers and dashes. Left empty, it is made from the title.', check: v => v && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? 'Use only small English letters, numbers and dashes, like birthday-packages' : v && rows.pages.some(p => p.id !== row.id && p.data.slug === v) ? 'Another page already uses this address. Choose a different one.' : '' },
@@ -177,7 +176,7 @@ const SETTINGS = [
   { k: 'contact.instagram', label: 'Instagram link', type: 'url', check: link }, { k: 'contact.youtube', label: 'YouTube link', type: 'url', check: link },
   { type: 'heading', label: 'About' }, { k: 'about.title', label: 'Heading', req: true }, { k: 'about.text', label: 'Text', type: 'textarea', rows: 7 },
   { type: 'heading', label: 'Scrolling text' },
-  { k: 'marquee.row1', label: 'First row, one per line', type: 'textarea', rows: 6, lines: true, help: te('వర్క్స్ కింద కదిలే మాటలు. ఒక్కో లైన్‌లో ఒక్కటి రాయండి.') },
+  { k: 'marquee.row1', label: 'First row, one per line', type: 'textarea', rows: 6, lines: true, help: 'The moving words below the work section.' },
   { k: 'marquee.row2', label: 'Second row, one per line', type: 'textarea', rows: 6, lines: true },
   { type: 'heading', label: 'Sections on the home page' },
   ...Object.entries({ services: 'Services', work: 'Our latest work', marquee: 'Scrolling text', demo: 'Example chat', about: 'About and how we work', faq: 'Questions', contact: 'Contact' }).map(([k, label]) => ({ k: 'sections.' + k, label, type: 'check' })),
@@ -192,7 +191,7 @@ function loginView() {
     <form novalidate><div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
     <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
     <p class="err" role="alert"></p><button class="btn btn--gold">Log in</button><button class="btn btn--text" type="button" id="forgot">Forgot password</button></form>`
-    : `<p>The website is not connected to a database yet, so there is no password. Changes stay in this browser and nobody else sees them.</p><p>${te('ఇది ప్రాక్టీస్ మోడ్. అన్నీ ఇక్కడ ప్రయత్నించి చూడవచ్చు.')}</p><form><button class="btn btn--gold">Open practice admin</button></form>`}
+    : `<p>The website is not connected to a database yet, so there is no password. Changes stay in this browser and nobody else sees them.</p><p>This is practice mode. You can try everything here.</p><form><button class="btn btn--gold">Open practice admin</button></form>`}
     <a class="back" href="../">Back to the website</a></main>`;
   const form = $('form'), err = $('.err');
   form.onsubmit = async e => {
@@ -230,7 +229,7 @@ async function start() {
   catch (e) { app.innerHTML = `<main class="login"><h1>The content did not load</h1><p>${esc(e.message)}</p><button class="btn btn--gold">Try again</button></main>`; $('button').onclick = start; return; }
   app.innerHTML = `<header class="top"><a class="top__logo" href="../" target="_blank"><img src="../images/logo-mark.png" alt="" width="40" height="40"><b>Admin</b></a>
       <div class="top__r"><a class="btn btn--sm" href="../" target="_blank">See the website</a><details class="menu"><summary class="btn btn--sm">Account</summary><div><p>${esc(who.email)}</p><button type="button" id="backup">Download a backup</button>${store.mode === 'live' ? '<button type="button" id="pass">Change password</button>' : '<button type="button" id="resetp">Start practice again</button>'}<button type="button" id="out">Log out</button></div></details></div></header>
-    ${store.mode === 'practice' ? `<p class="note">Practice mode: changes stay in this browser only. ${te('లైవ్ సైట్‌కు వెళ్ళాలంటే Supabase జోడించాలి.')}</p>` : ''}
+    ${store.mode === 'practice' ? `<p class="note">Practice mode: changes stay in this browser only. Connect Supabase to change the live website.</p>` : ''}
     <div class="cols"><nav class="side" aria-label="Admin">${Object.entries(TABS).map(([k, [t, i]]) => `<button type="button" data-tab="${k}">${icon(i)}<span>${t}</span><em></em></button>`).join('')}</nav><main id="view" tabindex="-1"></main></div>`;
   $$('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   $('#out').onclick = async () => { if (await leave()) { await store.signOut(); start(); } };
@@ -317,7 +316,7 @@ function editor(t, row, isNew) {
 
 function settingsView() {
   const draft = structuredClone(settings);
-  $('#view').innerHTML = `<div class="vh"><div><h1>Settings</h1><p>${te('లోగో, రంగు, బ్యానర్ మాటలు, ఫోన్ నంబర్, సెక్షన్లు ఇక్కడ మార్చండి.')}</p></div></div><form class="panel" novalidate><div class="fields"></div><div class="savebar"><p class="err" role="alert"></p><span class="state">No changes yet</span><button class="btn btn--gold">Save settings</button></div></form>`;
+  $('#view').innerHTML = `<div class="vh"><div><h1>Settings</h1><p>Change the logo, colour, banner text, phone number and sections here.</p></div></div><form class="panel" novalidate><div class="fields"></div><div class="savebar"><p class="err" role="alert"></p><span class="state">No changes yet</span><button class="btn btn--gold">Save settings</button></div></form>`;
   const form = $('#view form'), state = $('.state', form);
   const validate = buildForm($('.fields', form), SETTINGS, draft, () => { dirty = true; state.textContent = 'Not saved yet'; });
   form.onsubmit = async e => {
@@ -341,7 +340,7 @@ function enquiriesView() {
   const phone = p => { const n = digits(p).replace(/^0+/, ''); return n.length === 10 ? '91' + n : n; };
   const note = { all: 'received so far', open: fresh ? `${fresh} new, waiting for your reply` : 'no new ones waiting', closed: 'finished' };
   const none = { all: 'No leads yet. When someone fills in the form on your website, it shows here.', open: 'No open leads. Everything is closed.', closed: 'No closed leads yet. Change a lead to Closed when the work is agreed or finished.' };
-  $('#view').innerHTML = `<div class="vh"><div><h1>${showTrash ? 'Leads in the trash' : 'Leads'}</h1><p>${te('వెబ్‌సైట్ ఫారం నింపినవారి వివరాలు ఇక్కడికి వస్తాయి.')}</p></div><div class="vh__r">${trashBtn(bin.length)}${showTrash ? '' : '<button type="button" class="btn btn--sm" id="refresh">Check for new leads</button>'}</div></div>
+  $('#view').innerHTML = `<div class="vh"><div><h1>${showTrash ? 'Leads in the trash' : 'Leads'}</h1><p>Everyone who fills in the form on your website shows here.</p></div><div class="vh__r">${trashBtn(bin.length)}${showTrash ? '' : '<button type="button" class="btn btn--sm" id="refresh">Check for new leads</button>'}</div></div>
     ${showTrash ? '' : `<div class="stats" role="group" aria-label="Show leads">${Object.entries(FILTERS).map(([k, [label, f]]) => `<button type="button" class="stat" data-f="${k}" aria-pressed="${k === filter}"><span>${label}</span><b>${live.filter(f).length}</b><small>${note[k]}</small></button>`).join('')}</div>`}
     ${list.length ? `<ul class="list list--enq">${list.map(r => `<li class="lead--${esc(r.status)}"><div class="li__t"><b>${esc(r.name)}</b><small>${esc(when(r.created_at))} · ${esc(r.service)}${r.phone ? ` · <a href="tel:${phone(r.phone).length > 10 ? '+' : ''}${phone(r.phone)}">${esc(r.phone)}</a>` : ''}</small><p>${esc(r.message)}</p></div><div class="li__a">${showTrash
       ? `<button type="button" class="btn btn--sm" data-restore="${esc(r.id)}">Restore</button><button type="button" class="btn btn--sm btn--danger" data-forever="${esc(r.id)}">Delete forever</button>`

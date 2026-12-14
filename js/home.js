@@ -83,10 +83,10 @@ function bindMarquee() {
 const demoHTML = () => `<section class="sec" id="demo"><div class="wrap demo">
   <div class="phone"><div class="phone__top">${icon('bot')}<div><b>Dental clinic assistant</b><small>Example chat</small></div></div>
     <div class="chat">
-      <div class="msg in">Hi, teeth cleaning ki entha avthundi? Evening slot unda?<time>10:58 PM</time></div>
-      <div class="msg out">Namaskaram! Teeth cleaning ₹800. Tomorrow evening 6:15 PM and 7:00 PM slots free unnayi. Edi book cheyyamantaru?<time>10:58 PM</time></div>
+      <div class="msg in">Hi, how much is teeth cleaning? Do you have an evening slot?<time>10:58 PM</time></div>
+      <div class="msg out">Hello! Teeth cleaning is ₹800. Tomorrow evening, 6:15 PM and 7:00 PM are free. Which one shall I book?<time>10:58 PM</time></div>
       <div class="msg in">6:15 please. Name Ravi.<time>11:03 PM</time></div>
-      <div class="msg out">Done, Ravi garu. Tomorrow 6:15 PM confirmed. Reminder pampistanu.<time>11:04 PM</time></div>
+      <div class="msg out">Done, Ravi. You are confirmed for tomorrow at 6:15 PM. I will send you a reminder.<time>11:04 PM</time></div>
     </div></div>
   <div><h2>Booked at 11:04 PM, while the clinic was closed</h2>
     <p class="lead">The agent answers from your own prices and timings, books the slot and hands anything unusual to your staff.</p>

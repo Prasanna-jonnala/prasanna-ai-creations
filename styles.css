@@ -203,8 +203,7 @@ figcaption{margin-top:8px;font-weight:500;font-size:15px}
 .flow li{display:flex;gap:16px}
 .flow .i{width:26px;height:26px;margin-top:1px;color:var(--goldt)}
 .flow p{color:var(--muted);font-size:16px}
-.te{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font:500 17px/1.7 "Noto Sans Telugu",var(--text);color:var(--goldt)}
-.te:not([lang]){font-family:var(--text)}
+.te{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font:500 17px/1.7 var(--text);color:var(--goldt)}
 
 /* ---------- about, questions, contact ---------- */
 .about{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:clamp(32px,6vw,84px);align-items:center}
@@ -243,7 +242,7 @@ figcaption{margin-top:8px;font-weight:500;font-size:15px}
 .form .btn[aria-disabled=true]{opacity:.65;pointer-events:none}
 .sent{justify-items:start;align-content:center;min-height:360px}.sent:focus{outline:none}
 .sent__ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f3e6c0;color:var(--goldt)}.sent__ic svg{width:34px;height:34px}
-.sent>p{color:var(--ink);font-size:16px;overflow-wrap:anywhere}.sent .te{margin:0;padding:0;border:0;color:var(--goldt)}
+.sent>p{color:var(--ink);font-size:16px;overflow-wrap:anywhere}
 .btn--text{border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 
 /* ---------- footer ---------- */
