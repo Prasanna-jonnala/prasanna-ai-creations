@@ -26,12 +26,12 @@ main:focus{outline:none}
 .err{color:var(--red);font-size:14.5px;font-weight:500}.err:empty{display:none}
 
 .login{max-width:420px;margin:0 auto;padding:12vh 20px 40px;display:grid;gap:16px;justify-items:stretch;text-align:center}
-.login img{margin:0 auto;object-fit:contain}.login>p{color:var(--muted)}
+.login img{margin:0 auto;object-fit:contain;background:#000;border-radius:22px}.login>p{color:var(--muted)}
 .login form{display:grid;gap:16px;text-align:left;margin-top:8px}
 .login .back{display:inline-flex;min-height:44px;align-items:center;justify-self:center;color:var(--goldt)}
 
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(14px,3vw,32px);background:var(--black);color:#f5f0e1}
-.top__logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 18px/1 var(--display)}.top__logo img{object-fit:contain}
+.top__logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:600 18px/1 var(--display)}.top__logo img{object-fit:contain;background:#000;border-radius:50%}
 .top__r{display:flex;gap:8px;color:var(--ink)}
 .menu{position:relative}.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
 .menu>div{position:absolute;right:0;top:calc(100% + 8px);width:240px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 20px 40px -18px rgb(0 0 0/.5)}

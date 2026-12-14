@@ -164,7 +164,7 @@ const KINDS = {
 };
 const SETTINGS = [
   { type: 'heading', label: 'Logo and colour' },
-  { k: 'brand.logo', label: 'Logo', type: 'image', max: 400, help: 'A PNG without a background looks best.' },
+  { k: 'brand.logo', label: 'Logo', type: 'image', max: 400, help: 'Use the original black and gold logo, square.' },
   { k: 'accent', label: 'Main colour', type: 'color', req: true, help: 'Your brand gold is #D4A017. Text stays readable whatever you choose.' },
   { k: 'brand.name', label: 'Name, first line', req: true }, { k: 'brand.sub', label: 'Name, second line' }, { k: 'brand.tagline', label: 'Tagline in the footer' },
   { type: 'heading', label: 'Banner' },
@@ -188,7 +188,7 @@ const SETTINGS = [
 /* ---------- screens ---------- */
 function loginView() {
   const live = store.mode === 'live';
-  app.innerHTML = `<main class="login"><img src="../images/logo-mark.png" alt="" width="84" height="84"><h1>Admin login</h1>${live ? `
+  app.innerHTML = `<main class="login"><img src="../images/logo-full.jpg" alt="Prasanna AI Creations" width="180" height="180"><h1>Admin login</h1>${live ? `
     <form novalidate><div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
     <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
     <p class="err" role="alert"></p><button class="btn btn--gold">Log in</button><button class="btn btn--text" type="button" id="forgot">Forgot password</button></form>`
@@ -344,6 +344,6 @@ function enquiriesView() {
 /* ---------- open ---------- */
 try {
   store = await openStore();
-  if (!store) app.innerHTML = `<main class="login"><img src="../images/logo-mark.png" alt="" width="84" height="84"><h1>Admin is not set up yet</h1><p>Connect the website to its database first. The steps are in SETUP-TELUGU.md.</p><a class="btn btn--gold" href="../">Back to the website</a></main>`;
+  if (!store) app.innerHTML = `<main class="login"><img src="../images/logo-full.jpg" alt="Prasanna AI Creations" width="180" height="180"><h1>Admin is not set up yet</h1><p>Connect the website to its database first. The steps are in SETUP-TELUGU.md.</p><a class="btn btn--gold" href="../">Back to the website</a></main>`;
   else { store.onRecovery?.(passwordDialog); await start(); }
 } catch (e) { app.innerHTML = `<main class="login"><h1>The admin panel did not open</h1><p>${esc(e.message)}</p></main>`; }
